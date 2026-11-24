@@ -2,7 +2,7 @@
    <span v-if="!viewMgr.isMobile" class="title">Login</span>
    <div class="my-5 login text-left">
       <v-form v-model="dataValid">  
-         <v-text-field v-model="email" label="Email" :rules="emailRule"></v-text-field>
+         <v-text-field v-model="email" label="Email" type="email" :rules="emailRule"/>
          <v-text-field v-model="password" label="Password" :type="showPassword?'text':'password'" 
             :append-inner-icon="showPassword?'mdi-eye-off':'mdi-eye'" @click:append-inner="showPassword=!showPassword"/>
       </v-form>

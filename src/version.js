@@ -18,6 +18,7 @@
        - handle xs chat layout
 */
 export const versions = [   
+   ["v2.72.0", "11/24/26"],// Add apple-app-site-association for ios password autofill
    ["v2.71.0", "11/19/26"],// Add gallery.shortName, remove gallery.tag
    ["v2.70.0", "11/15/26"],// Update Admin/SendMessage per new push message infra
    ["v2.69.2", "11/10/26"],// Add gallery.isPhotoGallery for app
