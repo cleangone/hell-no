@@ -117,11 +117,13 @@ export const ImageType = {
    CROP:       'Crop',
    GALLERY:    'Gallery',
    GROUP:      'Group',
+   EVENT:      'Event',
    HEADER:     'Header',
    BACKGROUND: 'Background',
    UPLOAD:     'Upload',
    USER:       'User',
 }
+export const EventImageTypes   = [ ImageType.EVENT,   ImageType.HEADER, ImageType.BACKGROUND ]  
 export const GalleryImageTypes = [ ImageType.GALLERY, ImageType.HEADER, ImageType.BACKGROUND ]  
 
 export const InviteState = {
@@ -145,6 +147,7 @@ export const ItemNavAction = {
 export const ItemOrigin = {
    ADMIN:     'admin',
    ARTIST:    'artist',
+   EVENT:     'event',
    EXTERNAL:  'ext',
    FAVORITES: 'favorites',
    GALLERY:   'gallery',
@@ -192,6 +195,8 @@ export const Route = {
    ARTIST:    { name: 'artist',    url: '/artist/'    },
    BROADCAST: { name: 'broadcast', url: '/broadcast'  },
    EDIT_ITEM: { name: 'edit-item', url: '/edit-item/',display: 'Edit Item' },
+   EVENT:     { name: 'event',     url: '/event/'     },
+   EVENTS:    { name: 'events',    url: '/events',    display: 'Events' },
    GALLERY:   { name: 'gallery',   url: '/gallery/'   },
    GALLERIES: { name: 'galleries', url: '/galleries/',display: 'Galleries' },
    GROUP:     { name: 'group',     url: '/group/'     },
@@ -221,9 +226,10 @@ export const State = {
 }
 export const ItemStates    = [ State.PUBLIC, State.GROUP, State.PRIVATE, State.HIDDEN ]
 export const BulkEditItemStates = [ State.PUBLIC, State.PRIVATE, State.HIDDEN ]
+export const ChatStates    = [ State.PUBLIC, State.GROUP, State.PRIVATE ]
+export const EventStates   = [ State.PUBLIC, State.PRIVATE ]
 export const GalleryStates = [ State.PUBLIC, State.PRIVATE ]
 export const GroupStates   = [ State.PUBLIC, State.PRIVATE, State.HIDDEN ]
-export const ChatStates    = [ State.PUBLIC, State.GROUP, State.PRIVATE ]
 
 export const ThumbHeights = { 
    sizes:  [150, 150, 200, 250, 300], 
@@ -237,11 +243,14 @@ export const ThumbSize = {
    XL:  'XL',
 }  
 
+export const EventThumbMaxWidths = { // xs is % of width - 4/3/2 thumbs/row
+   sizes:   new Map([ [ThumbSize.IMG, 200], [ThumbSize.SM, 200], [ThumbSize.MED, 250], [ThumbSize.LG, Defaults.MAX_THUMB_SIDE] ]),
+   xsSizes: new Map([ [ThumbSize.IMG, .22], [ThumbSize.SM, .22], [ThumbSize.MED, .28],  [ThumbSize.LG, .45] ]) 
+}
 export const GalleryThumbMaxWidths = { // xs is % of width - 4/3/2 thumbs/row
    sizes:   new Map([ [ThumbSize.IMG, 150], [ThumbSize.SM, 150], [ThumbSize.MED, 200], [ThumbSize.LG, GalleryThumbWidth] ]),
    xsSizes: new Map([ [ThumbSize.IMG, .22], [ThumbSize.SM, .22], [ThumbSize.MED, .28],  [ThumbSize.LG, .45] ]) 
 }
-
 export const ItemMaxLandscapeWidths = { 
    sizes:   new Map([ [ThumbSize.IMG, 200], [ThumbSize.SM, 200], [ThumbSize.MED, 250], [ThumbSize.LG, Defaults.MAX_THUMB_SIDE] ]),
    xsSizes: new Map([ [ThumbSize.IMG, 125], [ThumbSize.SM, 125], [ThumbSize.MED, 175], [ThumbSize.LG, Defaults.MAX_THUMB_SIDE] ]) }
@@ -272,6 +281,7 @@ export const ThumbType = {
 }
 
 export const ThumbAspectRatio = { 
+   EVENT:      2/1, 
    GALLERY:    16/9, 
    GROUP:      4/3, 
 }  

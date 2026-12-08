@@ -40,6 +40,7 @@
    const stencilProps = computed(() => 
       props.cropImageType === ImageType.GALLERY ? { aspectRatio: ThumbAspectRatio.GALLERY } 
       : props.cropImageType === ImageType.GROUP ? { aspectRatio: ThumbAspectRatio.GROUP } 
+      : props.cropImageType === ImageType.EVENT ? { aspectRatio: ThumbAspectRatio.EVENT } 
       : {})
 
    const stencilComponent = computed(() => props.cropImageType === ImageType.USER ? CircleStencil : RectangleStencil)
@@ -76,7 +77,6 @@
             croppedImageSet.url = downloadURL
             croppedImageSet.thumbUrl = downloadURL      // for initial display, will be overwritten
             croppedImageSet.largeThumbUrl = downloadURL // for initial display, will be overwritten
-            
             props.uploadHandler.addImageSet(croppedImageSet, props.uploadContext)
             imageMgr.waitForThumbUrls(croppedImageSet, props.uploadHandler, props.uploadContext)
             emit(Emit.DONE)

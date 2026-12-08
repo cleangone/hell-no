@@ -54,6 +54,7 @@
                <LinkOrText :currentRoute="currentRoute" :targetRoute="Route.HOME"/>
                <span v-if="!inRoutes(Route.ACCOUNT, Route.ADMIN, Route.REGISTER)">
                   | <LinkOrText :currentRoute="currentRoute" :targetRoute="Route.GALLERIES" :targetId="Defaults.SITE_ID" :url="Route.GALLERIES.url + Defaults.SITE_ID"/>
+                  | <LinkOrText :currentRoute="currentRoute" :targetRoute="Route.EVENTS"/>
                   <span v-if="userExists && !viewMgr.solo && groupMgr.myThumbGroupsExist">
                      | <LinkOrText :currentRoute="currentRoute" :targetRoute="Route.GROUPS"/>
                   </span> 
@@ -70,8 +71,9 @@
             <div v-if="viewMgr.isMobile" class="text-h6"> 
                <span v-if="isRoute(Route.HOME)">{{ homeTitle }}</span>
                <span v-else-if="isRoute(Route.GALLERIES)">{{ Route.GALLERIES.display }}</span>
-               <span v-else-if="inRoutes(Route.GALLERY, Route.GROUP, Route.ITEM, Route.ITEM_CHILD, Route.RANDOM, Route.ARTIST)">{{ pageName }}</span>
+               <span v-else-if="inRoutes(Route.GALLERY, Route.GROUP, Route.EVENT, Route.ITEM, Route.ITEM_CHILD, Route.RANDOM, Route.ARTIST)">{{ pageName }}</span>
                <span v-else-if="isRoute(Route.GROUPS)">{{ Route.GROUPS.display }}</span>
+               <span v-else-if="isRoute(Route.EVENTS)">{{ Route.EVENTS.display }}</span>
                <span v-else-if="isRoute(Route.SEARCH)">{{ Route.SEARCH.display }}</span>
                <span v-else-if="isRoute(Route.FAVORITES)">{{ Route.FAVORITES.display }}</span>
                <span v-else-if="isRoute(Route.RECENT)">{{ Route.RECENT.display }}</span>
@@ -100,11 +102,11 @@
                   <ShakeIcon v-if="activeNotificationsExist" icon="mdi-bell-ring" size="small" @click="toRoute(Route.MESSAGE)" class="mr-n1"/>
                   <DarkButton class="mr-n2"/>
                </span>
-               <span v-else-if="isRoute(Route.GALLERIES)" class="text-no-wrap">
+               <span v-else-if="inRoutes(Route.GALLERIES, Route.EVENTS)" class="text-no-wrap">
                   <ThumbSizeButton :thumbType="ThumbType.GALLERY"/>
                   <GalleryThumbConfig/>
                </span>
-               <span v-else-if="inRoutes(Route.GALLERY, Route.GROUP, Route.RECENT, Route.SEARCH, Route.FAVORITES)" class="text-no-wrap"> 
+               <span v-else-if="inRoutes(Route.GALLERY, Route.GROUP, Route.EVENT, Route.RECENT, Route.SEARCH, Route.FAVORITES)" class="text-no-wrap"> 
                   <ThumbSizeButton/>
                   <ItemThumbConfig/>
                </span>

@@ -18,11 +18,15 @@
          <v-row>
             <v-col cols="8">
                <v-row>      
-                  <v-col><v-text-field v-model="currItemName" label="Name/Title" :rules="requiredRule" class="ms-2"/></v-col> 
+                  <v-col cols="8"><v-text-field v-model="currItemName" label="Name/Title" :rules="requiredRule" class="ms-2"/></v-col> 
+                  <v-col><v-select v-model="currItemState" label="Item State" :items="ItemStates" class="ms-2"/></v-col>
                </v-row> 
                <v-row no-gutters> 
                   <v-col cols="8"><v-text-field v-model="currItemSubtitle" label="Subtitle" class="ms-2"/></v-col> 
-                  <v-col><v-select v-model="currItemState" label="Item State" :items="ItemStates" class="ms-2"/></v-col>
+                  <v-col>
+                     <v-select v-model="currEventId" label="Event" :items="events" 
+                        item-title="name" item-value="id" clearable :clear-value="null" class="ms-2"/>
+                  </v-col>
                </v-row>  
                <v-row no-gutters>      
                   <v-col cols="8"><v-text-field v-model="currAltName" label="Alternate Name" class="ms-2"/></v-col> 
@@ -89,6 +93,7 @@
    import { useGalleryMgr }   from '@/stores/galleryMgr'
    import { useGroupStore }   from '@/stores/groupStore'
    import { useGroupMgr }     from '@/stores/groupMgr'
+   import { useEventStore }   from '@/stores/eventStore'
    import { useArtistMgr }    from '@/stores/artistMgr'
    import { useWallStore }    from '@/stores/wallStore'
    import { useWallMgr }      from '@/stores/wallMgr'
@@ -111,6 +116,7 @@
    const galleryMgr   = useGalleryMgr()
    const groupStore   = useGroupStore()
    const groupMgr     = useGroupMgr()
+   const eventStore   = useEventStore()
    const artistMgr    = useArtistMgr()
    const wallStore    = useWallStore()
    const wallMgr      = useWallMgr()
@@ -127,6 +133,7 @@
    const currOtherArtistsContainers = ref([]) 
    const currItemGalleries = ref([])   
    const currItemGroups    = ref([])      
+   const currEventId       = ref(null)      
    const currItemGalleryCheckboxes = ref([])
    const currItemGroupCheckboxes   = ref([])
    const nextItems = ref([])
@@ -144,6 +151,7 @@
    }
 
    const setCurrItem = (item) => {
+      console.log("setCurrItem", item)
       currItem.value = item
       currItemName.value = item.name
       currAltName.value = item.alternateName ? item.alternateName : ""
@@ -151,6 +159,7 @@
       currItemState.value = item.state
       currYearCreated.value = item.yearCreated
       currItemDescContainer.value.content = item.desc ? item.desc : ""
+      currEventId.value = item.eventId 
       currPrimaryArtistContainer.value = artistMgr.getArtistContainer(item.primaryArtist)
       currOtherArtistsContainers.value = artistMgr.getArtistContainers(item.otherArtists)
       currItemWall.value = wallStore.myWallIncludesItem(item.id)
@@ -182,6 +191,8 @@
       }
       return ids 
    }
+
+   const events = computed(() => eventStore.publicEvents)
 
    // computed vars to drive changes to component
    const galleryCheckboxes = computed(() => currItemGalleryCheckboxes.value) 
@@ -231,12 +242,13 @@
          id: currItem.value.id,
          name: currItemName.value,
          alternateName: currAltName.value,
-         subtitle: currItemSubtitle.value,
-         desc: currItemDescContainer.value.content,
+         subtitle:   currItemSubtitle.value,
+         desc:       currItemDescContainer.value.content,
          galleryIds: updatedGalleryIds,
-         groupIds: selectedGroupIds.value,
+         groupIds:   selectedGroupIds.value,
+         eventId:    currEventId.value,
          primaryArtist: artistMgr.getArtistFromContainer(currPrimaryArtistContainer.value),
-         otherArtists: artistMgr.getArtistsFromContainers(currOtherArtistsContainers.value),
+         otherArtists:  artistMgr.getArtistsFromContainers(currOtherArtistsContainers.value),
          onUserWall: currItemWall.value
       }
 
@@ -285,6 +297,12 @@
       }
       else if (!currItemWall.value && wallIncludesItem) { 
          removeWallItem(currItem.value.id, currItem.value.userId)
+      }
+
+      // any logged in user can edit an event
+      if (currEventId.value != currItem.value.eventId) { 
+         if (currItem.value.eventId) { eventStore.deleteItemId(currItem.value.eventId, currItem.value.id) }
+         if (currEventId.value) { eventStore.addItemId(currEventId.value, currItem.value.id) }
       }
 
       if (nextItems.value.length) { setCurrItem(nextItems.value.shift()) }

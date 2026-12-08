@@ -105,6 +105,7 @@
    import { useGroupStore }   from '@/stores/groupStore'
    import { useGalleryStore } from '@/stores/galleryStore'
    import { useGalleryMgr }   from '@/stores/galleryMgr'
+   import { useEventStore }   from '@/stores/eventStore'
    import { useHitStore }     from '@/stores/hitStore'
    import { useViewStore }    from '@/stores/viewStore'
    import AccountItemsTransfer from '@/components/account/AccountItemsTransfer.vue'
@@ -130,22 +131,23 @@
    const groupStore   = useGroupStore()
    const galleryStore = useGalleryStore()
    const galleryMgr   = useGalleryMgr()
+   const eventStore   = useEventStore()
    const hitStore     = useHitStore()
    const viewStore    = useViewStore()
-   const showItems           = ref(true)
-   const showAddDialog       = ref(false)
-   const showBulkUpload      = ref(false)
-   const showEditDialog      = ref(false)
-   const showCreateGroup     = ref(false)
-   const showEditSelected    = ref(false)
-   const showBulkEditDialog  = ref(false)
-   const showEditImages      = ref(false)
-   const showEditGroupItems  = ref(false)
-   const showDeleteDialog    = ref(false)
-   const showDeleteSelected  = ref(false)
-   const selectedItem = ref({})
+   const showItems          = ref(true)
+   const showAddDialog      = ref(false)
+   const showBulkUpload     = ref(false)
+   const showEditDialog     = ref(false)
+   const showCreateGroup    = ref(false)
+   const showEditSelected   = ref(false)
+   const showBulkEditDialog = ref(false)
+   const showEditImages     = ref(false)
+   const showEditGroupItems = ref(false)
+   const showDeleteDialog   = ref(false)
+   const showDeleteSelected = ref(false)
+   const selectedItem    = ref({})
    const selectedItemIds = ref([])
-   const selectedItems = ref([])
+   const selectedItems   = ref([])
    const search = ref("")
 
    const Headers = {
@@ -161,6 +163,7 @@
       VISIBILITY: { col:8, title:'Visibility',  key:'state',         value: 'state',        align: 'center' },
       GROUPS:     { col:9, title:'Groups',                           value: 'groups' },
       GALLERIES:  { col:10,title:'Galleries',                        value: 'galleries' },
+      EVENT:      { col:11,title:'Event',                            value: 'event' },
       ACTIONS:    {        title:'',            key:'actions' },
    }
 
@@ -173,6 +176,7 @@
       dateContentModified: (a, b) => { return b - a }, 
       yearCreated:   (a, b) => { return safeCompare(a, b) }, 
       state:         (a, b) => { return a.localeCompare(b) }, 
+      event:         (a, b) => { return a.localeCompare(b) }, 
    } 
 
    const safeCompare = (a, b) => { 
@@ -183,7 +187,7 @@
 
    const headerOptions = [ 
       Headers.HITS, Headers.IMAGES, Headers.ARTIST, Headers.CREATED, Headers.MODIFIED, Headers.CONTENT_MOD, 
-      Headers.YEAR, Headers.TYPE, Headers.VISIBILITY, Headers.GROUPS, Headers.GALLERIES ]
+      Headers.YEAR, Headers.TYPE, Headers.VISIBILITY, Headers.GROUPS, Headers.GALLERIES, Headers.EVENT ]
    const selectedHeaders = ref([ 
       Headers.HITS, Headers.IMAGES, Headers.ARTIST, Headers.VISIBILITY, Headers.GROUPS, Headers.GALLERIES ])
    
@@ -247,7 +251,7 @@
       if (itemStore.myItems) {
          for (const item of allUserItems.value) {
             if (showHiddenItems.value || !isHidden(item)) {
-               const displayItem = { ...item }
+               const displayItem = { ...item, event: "" }
 
                const hit = hitStore.getHit(item.id)
                displayItem.hits = hit ? hit.views : ""
@@ -277,12 +281,17 @@
                   }
                }
                displayItem.galleries = galleryNames.join(', ')
+
+               if (item.eventId) {
+                  const event = eventStore.getEvent(item.eventId)
+                  displayItem.event = event?.name ?? ""
+               }
+               
                displayItems.push(displayItem)
             }
          }
       }
 
-      
       displayItems.sort(function(a, b) {return b.dateModified - a.dateModified}) // most recent modified first
       return viewStore.setVisibleItems(ItemOrigin.ADMIN, "Admin", Route.USER.url, displayItems)
    })

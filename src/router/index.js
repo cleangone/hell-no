@@ -6,6 +6,8 @@ import AddItemView   from '../views/item/AddItemView.vue'
 import AdminView     from '../views/AdminView.vue'
 import ArtistView    from '../views/ArtistView.vue'
 import EditItemView  from '../views/item/EditItemView.vue'
+import EventView     from '../views/EventView.vue'
+import EventsView    from '../views/EventsView.vue'
 import FavoritesView from '../views/FavoritesView.vue'
 import FeedView      from '../views/FeedView.vue'
 import ForgotView    from '../views/ForgotView.vue'
@@ -42,6 +44,8 @@ const router = createRouter({
       createRoute(Route.ADMIN,      AdminView),
       createRoute(Route.ARTIST,     ArtistView,    ':id'),
       createRoute(Route.EDIT_ITEM,  EditItemView,  ':id'),
+      createRoute(Route.EVENT,      EventView,   ':id'),
+      createRoute(Route.EVENTS,     EventsView),
       createRoute(Route.FAVORITES,  FavoritesView),
       createRoute(Route.FEED,       FeedView),
       createRoute(Route.FORGOT,     ForgotView),

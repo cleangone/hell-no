@@ -2,9 +2,10 @@
    <br>
    <v-card class="admin">
       <v-tabs v-model="tab" bg-color="primary">
-         <v-tab                          :value="tabs.users">Users</v-tab>
+         <v-tab :value="tabs.users">Users</v-tab>
          <template v-if="viewMgr.isDeskTop">
             <v-tab  :value="tabs.groups">Groups</v-tab>
+            <v-tab  :value="tabs.events">Events</v-tab>
             <v-tab  :value="tabs.items">Content</v-tab>
             <v-tab  :value="tabs.walls">Walls</v-tab>
             <v-tab  :value="tabs.artists">Artists</v-tab>
@@ -19,6 +20,7 @@
          <v-window v-model="tab">
             <v-window-item :value="tabs.users"><AdminUsers/></v-window-item>
             <v-window-item :value="tabs.groups"><AdminGroups/></v-window-item>
+            <v-window-item :value="tabs.events"><AdminEvents/></v-window-item>
             <v-window-item :value="tabs.content"><AdminContent/></v-window-item>
             <v-window-item :value="tabs.walls"><AdminWalls/></v-window-item>
             <v-window-item :value="tabs.artists"><AdminArtists/></v-window-item>
@@ -30,7 +32,6 @@
          </v-window>
       </v-card-text>
   </v-card>
-   
 </template>
 
 <script setup>
@@ -39,6 +40,7 @@
    import { useViewMgr } from '@/stores/viewMgr'
    import AdminUsers   from '@/components/admin/AdminUsers.vue'
    import AdminGroups  from '@/components/admin/AdminGroups.vue'
+   import AdminEvents  from '@/components/admin/AdminEvents.vue'
    import AdminContent from '@/components/admin/AdminContent.vue'
    import AdminWalls   from '@/components/admin/AdminWalls.vue'
    import AdminArtists from '@/components/admin/AdminArtists.vue'
@@ -50,7 +52,7 @@
    
    const viewMgr = useViewMgr()
    const tabs = { 
-      users: "users", groups: "groups", content: "content", walls: "walls", artists: "artists", 
+      users: "users", groups: "groups", events: "events", content: "content", walls: "walls", artists: "artists", 
       chats: "chats", actions: "actions", files: "files", msgTest: "msgTest" 
    }
    const tab = ref(tabs.item)

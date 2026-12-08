@@ -56,7 +56,7 @@ export const useImageMgr = defineStore('imageMgr', () => {
       const largeThumbImageRef = storageRef(storage, imageSet.largeThumbFilePath)
       imageSet.largeThumbUrl = await getDownloadURL(largeThumbImageRef)
       
-      console.log("Updating image thumbs")
+      console.log("Updating image thumbs", imageSet)
       uploadHandler.updateImageSet(imageSet, uploadContext)
    } 
 

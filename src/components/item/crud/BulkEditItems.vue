@@ -13,7 +13,10 @@
             <v-col cols="12"><EditArtist :artistContainer="primaryArtistContainer" class="mx-3"/></v-col>
          </v-row>
          <v-row no-gutters class="mt-2">
-            <v-col></v-col>
+            <v-col>
+               <v-select v-model="eventId" label="Event" :items="events" 
+                  item-title="name" item-value="id" clearable :clear-value="null" class="ml-3"/>
+            </v-col>
             <v-col><v-text-field v-model="yearCreated" label="Year Created" :rules="optionalYearRule" class="mx-3"/></v-col>
          </v-row>
          <div class="expansion">
@@ -36,6 +39,7 @@
    import { useItemStore }    from '@/stores/itemStore'
    import { useGalleryStore } from '@/stores/galleryStore'
    import { useGalleryMgr }   from '@/stores/galleryMgr'
+   import { useEventStore }   from '@/stores/eventStore'
    import { useArtistMgr }    from '@/stores/artistMgr'
    import EditArtist          from './EditArtist.vue'
    import EditArtists         from './EditArtists.vue'
@@ -49,28 +53,33 @@
    const itemStore    = useItemStore()
    const galleryStore = useGalleryStore()
    const galleryMgr   = useGalleryMgr()
+   const eventStore   = useEventStore()
    const artistMgr    = useArtistMgr()
    const namePrefix   = ref(null)
    const nameFind     = ref('')
    const nameReplace  = ref('')
    const itemState    = ref(null)
+   const eventId      = ref(null)
    const yearCreated  = ref(null)
    const primaryArtistContainer = ref(artistMgr.defaultArtistContainer) 
    const otherArtistsContainers = ref([]) 
    const initialItemState     = ref(null)
    const initialPrimaryArtist = ref(null) 
    const initialOtherArtists  = ref(null) 
+   const initialEventId       = ref(null)
    const initialYearCreated   = ref(null)
    const initialSelectedGalleryIds = ref([])
    const itemGalleryCheckboxes = ref([])
    
    onMounted(() => {
       const stateValues = []
+      const eventIds = new Set()
       const yearCreatedValues = new Set()
       let commonGalleryIds = null
       for (const item of props.items) {
          if (!stateValues.includes(item.state)) { stateValues.push(item.state) }
-         yearCreatedValues.add(item.yearCreated ? item.yearCreated : "" ) 
+         eventIds.add(item.eventId ?? "" ) 
+         yearCreatedValues.add(item.yearCreated ?? "" ) 
          
          if (item.primaryArtist && !initialPrimaryArtist.value) { 
             initialPrimaryArtist.value = { ...item.primaryArtist }
@@ -98,6 +107,14 @@
          itemState.value = stateValues[0] 
       }
 
+      if (eventIds.size == 1) { 
+         const commonValue = eventIds.values().next().value
+         if (commonValue != "") {
+            initialEventId.value = commonValue
+            eventId.value = commonValue 
+         }
+      } 
+      
       if (yearCreatedValues.size == 1) { 
          const commonValue = yearCreatedValues.values().next().value
          if (commonValue != "") {
@@ -111,6 +128,8 @@
       initialSelectedGalleryIds.value = galleryCheckboxContainer.selectedGalleries.map(gallery => gallery.id)
    })
 
+   const events = computed(() => eventStore.publicEvents)
+   
    const selectedCheckboxIds = (checkboxes) => { 
       const ids = []
       for (const checkbox of checkboxes) {
@@ -138,6 +157,7 @@
 
       for (const item of props.items) {
          const itemToUpdate = { id: item.id }
+         const existingEventId = item.eventId                   
          
          // add/remove galleries
          if (addedGalleryIds.length || removedGalleryIds.length) {
@@ -152,6 +172,7 @@
          }
 
          if (itemState.value   != initialItemState.value)   { itemToUpdate.state       = itemState.value }                       
+         if (eventId.value     != initialEventId.value)     { itemToUpdate.eventId     = eventId.value }                       
          if (yearCreated.value != initialYearCreated.value) { itemToUpdate.yearCreated = yearCreated.value }                       
      
          // apply name prefix if one specified and the item doesn't already start with it
@@ -185,6 +206,11 @@
 
          for (const galleryId of removedGalleryIds) { 
             galleryMgr.removeItemId(galleryId, item.id) 
+         }
+
+         if (eventId.value != existingEventId) { 
+            if (existingEventId) { eventStore.deleteItemId(existingEventId, item.id) }
+            if (eventId.value) { eventStore.addItemId(eventId.value, item.id) }
          }
       }
 
