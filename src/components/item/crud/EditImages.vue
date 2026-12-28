@@ -101,7 +101,7 @@
    const props = defineProps({item: Object})
    const emit  = defineEmits([Emit.DONE])
 
-   const EditableImageTypes = [ ImageType.PRIMARY, ImageType.CROP, ImageType.OTHER, ImageType.HEADER, ImageType.BACKGROUND ]
+   const EditableImageTypes = [ ImageType.PRIMARY, ImageType.BACKGROUND, ImageType.CROP, ImageType.HEADER, ImageType.OTHER, ImageType.RESIZED ]
    const galleryStore = useGalleryStore()
    const galleryMgr   = useGalleryMgr()
    const itemStore    = useItemStore()
