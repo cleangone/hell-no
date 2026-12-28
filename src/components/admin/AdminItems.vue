@@ -1,13 +1,16 @@
 <template>
-   <div v-if="userId" class="text-left">
-      <div v-if="selectedItemIds.length">
-         <TextButton @click="editItems()"     text="Edit Selected"/>
-         <TextButton @click="bulkEditItems()" text="Bulk Edit"/>
-      </div>
-      <div v-else>
-         <TextButton @click="showAddDialog=true"        text="Add Item"/>
-         <TextButton @click="showBulkUploadDialog=true" text="Bulk Upload"/>
-      </div>
+   <!-- <div v-if="userId" class="text-left"> -->
+   <div class="text-left">
+      <!-- <div class="text-left">  -->
+         <div v-if="selectedItemIds.length">
+            <TextButton @click="editItems()"     text="Edit Selected"/>
+            <TextButton @click="bulkEditItems()" text="Bulk Edit"/>
+         </div>
+         <div v-else>
+            <TextButton @click="showAddDialog=true"        text="Add Item"/>
+            <TextButton @click="showBulkUploadDialog=true" text="Bulk Upload"/>
+         </div> 
+      <!-- </div> -->
       <div>
          <v-row>
             <v-col cols="5">
@@ -19,12 +22,11 @@
                   item-title="title" return-object multiple class="text-subtitle-2"/>
             </v-col>
          </v-row>
-         <v-data-table v-if="props.userId" v-model="selectedItemIds" :headers="displayHeaders" :items="userItems" 
-            :custom-key-sort="customKeySort" :search="search" item-key="id" density="compact" 
-            show-select items-per-page="25">
-            <template v-slot:item.artist="{ item }">
-               {{ item.primaryArtist.fullName }}
-            </template>
+         <v-data-table v-model="selectedItemIds" :headers="displayHeaders" :items="displayItems" 
+               :custom-key-sort="customKeySort" :search="search" item-key="id" density="compact" 
+               show-select items-per-page="25">
+            <template v-slot:item.dimensions="{ item }">{{ item.dimensions.text }}</template>
+            <template v-slot:item.artist="{ item }">{{ item.primaryArtist.fullName }}</template>
             <template v-slot:item.dateCreated="{ item }">{{ defaultDisplayDate(item.dateCreated) }}</template>
             <template v-slot:item.dateModified="{ item }">{{ defaultDisplayDate(item.dateModified) }}</template>
             <template v-slot:item.dateContentModified="{ item }">
@@ -105,23 +107,27 @@
    const showDeleteDialog       = ref(false)   
    
    const Headers = {
+      USER:       {        title:'User',        key:'user',          value: 'user' },
       NAME:       {        title:'Name',        key:'name',          value: 'name' },
       IMAGES:     { col:1, title:'Images',      key:'images',                               align:'center' },
-      ARTIST:     { col:2, title:'Artist',      key:'artist',        value: 'primaryArtist.sortName' },
-      CREATED:    { col:3, title:'Created',     key:'dateCreated',   value: 'dateCreated',  align: 'center' },
-      MODIFIED:   { col:4, title:'Modified',    key:'dateModified',  value: 'dateModified', align: 'center' },
-      CONTENT_MOD:{ col:5, title:'Content Modified', key:'dateContentModified',value: 'dateContentModified', align: 'center' },
-      TYPE:       { col:6, title:'Type',                             value: 'type',         align: 'center' },
-      YEAR:       { col:7, title:'Year',        key:'yearCreated',   value: 'yearCreated',  align: 'center' },
-      VISIBILITY: { col:8, title:'Visibility',  key:'state',         value: 'state',        align: 'center' },
-      GROUPS:     { col:9, title:'Groups',                           value: 'groups' },
-      GALLERIES:  { col:10,title:'Galleries',                        value: 'galleries' },
+      DIMENSIONS: { col:2, title:'Dimensions',  key:'dimensions',    value: 'dimensions.maxEdge' },
+      ARTIST:     { col:3, title:'Artist',      key:'artist',        value: 'primaryArtist.sortName' },
+      CREATED:    { col:4, title:'Created',     key:'dateCreated',   value: 'dateCreated',  align: 'center' },
+      MODIFIED:   { col:5, title:'Modified',    key:'dateModified',  value: 'dateModified', align: 'center' },
+      CONTENT_MOD:{ col:6, title:'Content Modified', key:'dateContentModified',value: 'dateContentModified', align: 'center' },
+      TYPE:       { col:7, title:'Type',                             value: 'type',         align: 'center' },
+      YEAR:       { col:8, title:'Year',        key:'yearCreated',   value: 'yearCreated',  align: 'center' },
+      VISIBILITY: { col:9, title:'Visibility',  key:'state',         value: 'state',        align: 'center' },
+      GROUPS:     { col:10,title:'Groups',                           value: 'groups' },
+      GALLERIES:  { col:11,title:'Galleries',                        value: 'galleries' },
       ACTIONS:    {        title:'',            key:'actions' },
    }
 
    const customKeySort = {
       hits:          (a, b) => { return b - a }, 
-      name:          (a, b) => { return a.localeCompare(b) }, 
+      user:          (a, b) => { return a.localeCompare(b) }, 
+      name:          (a, b) => { return a.localeCompare(b) },  
+      dimensions:    (a, b) => { return b - a }, 
       artist:        (a, b) => { return a.localeCompare(b) }, 
       dateCreated:   (a, b) => { return b - a }, 
       dateModified:  (a, b) => { return b - a }, 
@@ -136,7 +142,7 @@
       return -1
     }
 
-   const headerOptions = [ Headers.IMAGES, Headers.ARTIST, Headers.CREATED, Headers.MODIFIED, Headers.CONTENT_MOD, 
+   const headerOptions = [ Headers.IMAGES, Headers.DIMENSIONS, Headers.ARTIST, Headers.CREATED, Headers.MODIFIED, Headers.CONTENT_MOD, 
                            Headers.YEAR, Headers.TYPE, Headers.VISIBILITY, Headers.GROUPS, Headers.GALLERIES ]
    const selectedHeaders = ref([ Headers.IMAGES, Headers.ARTIST, Headers.CONTENT_MOD, Headers.VISIBILITY ])
    
@@ -157,62 +163,59 @@
    const displayHeaders = computed(() => { 
       const selected = [ ...selectedHeaders.value ]
       const headers = []
+      if (!props.userId) { headers.push(Headers.USER) }
       headers.push(Headers.NAME)
       headers.push(...selected)
       headers.push(Headers.ACTIONS) 
       return headers
    })
 
-   const allUserItems = computed(() => { 
-      if (props.userId) {
-         const items = []
-         for (const item of itemStore.getUserItems(props.userId)) {
-            items.push(item)
+   const allItems = computed(() => props.userId ? [ ...itemStore.getUserItems(props.userId) ] : [ ...itemStore.items ])
+
+   const displayItems = computed(() => { 
+      const items = []
+      for (const item of allItems.value) {
+         const displayItem = { ...item }
+
+         displayItem.user = userStore.getUsername(item.userId)
+
+         // need to search and sort on same value
+         displayItem.primaryArtist = item.primaryArtist ? 
+            { ...item.primaryArtist, sortName: item.primaryArtist.name + " " + item.primaryArtist.fullName} :
+            { fullName: "", sortName: "" }
+         
+         displayItem.imageCount = (item.primaryImage ? 1 : 0) + item.otherImages.length
+
+         displayItem.dimensions = item.primaryImage?.dimensions ? 
+            { maxEdge: maxEdge(item.primaryImage.dimensions), text: `${item.primaryImage.dimensions.width} x ${item.primaryImage.dimensions.height}` } :    
+            { maxEdge: 0, text: "" }     
+      
+         if (item.groupIds) { 
+            const groupNames = []
+            for (const groupId of item.groupIds) { 
+               if (groupIdToGroup.value.has(groupId)) { groupNames.push(groupIdToGroup.value.get(groupId).name)  }
+            }
+            displayItem.groups = groupNames.join(', ') 
          }
-         return items
-      }
-      return []
-   })
 
-   const userItems = computed(() => { 
-      const displayItems = []
-      if (itemStore.myItems) {
-         for (const item of allUserItems.value) {
-               const displayItem = { ...item }
-
-               // need to search and sort on same value
-               displayItem.primaryArtist = item.primaryArtist ? 
-                  { ...item.primaryArtist, sortName: item.primaryArtist.name + " " + item.primaryArtist.fullName} :
-                  { fullName: "", sortName: "" }
-               
-               displayItem.imageCount = (item.primaryImage ? 1 : 0) + item.otherImages.length
-
-               if (item.groupIds) { 
-                  const groupNames = []
-                  for (const groupId of item.groupIds) { 
-                     if (groupIdToGroup.value.has(groupId)) { groupNames.push(groupIdToGroup.value.get(groupId).name)  }
-                  }
-                  displayItem.groups = groupNames.join(', ') 
-               }
-
-               const galleryNames = []
-               if (item.galleryIds) { 
-                  for (const galleryId of item.galleryIds) { 
-                     const gallery = galleryStore.getGallery(galleryId)
-                     galleryNames.push(gallery ? gallery.name : "Unknown")
-                  }
-               }
-               displayItem.galleries = galleryNames.join(', ')
-               displayItems.push(displayItem)
+         const galleryNames = []
+         if (item.galleryIds) { 
+            for (const galleryId of item.galleryIds) { 
+               const gallery = galleryStore.getGallery(galleryId)
+               galleryNames.push(gallery ? gallery.name : "Unknown")
+            }
          }
+         displayItem.galleries = galleryNames.join(', ')
+         items.push(displayItem)
       }
 
-      displayItems.sort(function(a, b) {return b.dateModified - a.dateModified}) // most recent modified first
-      return displayItems
+      items.sort(function(a, b) {return b.dateModified - a.dateModified}) // most recent modified first
+      return items
    })
 
    const isChildItem = (itemId) => { return itemStore.childItemIds.has(itemId) }
-   const groupIdToGroup = computed(() => { return groupStore.getUserGroupsMap(props.userId) })
+   const maxEdge = (dimensions) => { return dimensions.width > dimensions.height ? dimensions.width : dimensions.height }
+   const groupIdToGroup = computed(() => { return groupStore.getUserGroupsMap(props.userId) })   
    
    const editContentModified = (item) => { showItemDialog(item, showEditContentModifiedDialog) }
    const editItem            = (item) => { showItemDialog(item, showEditDialog) }

@@ -11,10 +11,12 @@
          <UploadImage :uploadHandler="imageHandler":uploadContext="uploadContext" bypassTitle @done="showAdd=false"/>
       </div>
       <div v-else-if="showImage">
-         <v-img :src="itemImageToShow.url" contain @click="showImage=false" class="mx-3" :class="imageClass(itemImageToShow)"/>
+         <v-img :src="imageToShow.url" contain @click="showImage=false" class="mx-3" :class="imageClass(imageToShow)"/>
       </div>
       <CropImage v-else-if="showCrop" :item="item" :imageToCrop="imageToCrop" :cropImageType="cropImageType"
          :uploadHandler="imageHandler" :uploadContext="uploadContext" @done="showCrop=false"/>
+      <ResizeImage v-else-if="showResize" :imageToResize="imageToResize"
+         :uploadHandler="imageHandler" :uploadContext="resizeContext" @done="showResize=false"/>
       <div v-else-if="showEdit" class="ml-5 mt-2">
          <img :src="selectedImage.thumbUrl" height="200" class="mb-2"/>
          <div style="max-width:50%">
@@ -49,6 +51,7 @@
                <v-checkbox v-if="isPrimaryImage(item)" v-model="TRUE" disabled class="ml-3 mt-4"/> 
                <v-checkbox v-else v-model="item.showWithItem" @click="toggleShowWithItem(item)" class="ml-3 mt-4"/> 
             </template>
+            <template v-slot:item.dimensions="{ item }">{{ dimensions(item) }}</template>
             <template v-slot:item.wall="{ item }">
                <!-- <div v-if=imageOnWall(item.id) class="d-flex flex-column"> -->
                <div v-if=imageOnMyWall(item.id)>My Wall</div>
@@ -62,6 +65,7 @@
                   <TextButton text="group crop"   @click="cropImage(item, ImageType.GROUP)"/>
                   <TextButton text="event crop"   @click="cropImage(item, ImageType.EVENT)"/>
                   <TextButton text="avatar crop"  @click="cropImage(item, ImageType.USER)"/>
+                  <TextButton text="resize"       @click="resizeImage(item)"/>
                </div>
             </template>
             <template v-slot:item.actions="{ item }">
@@ -82,8 +86,9 @@
    import { useItemMgr }      from '@/stores/itemMgr'
    import { useWallStore }    from '@/stores/wallStore'
    import { useEditItemImageHandler } from '@/stores/image/editItemImageHandler'
-   import UploadImage  from '@/components/image/UploadImage.vue'
    import CropImage    from '@/components/image/CropImage.vue'
+   import ResizeImage  from '@/components/image/ResizeImage.vue'
+   import UploadImage  from '@/components/image/UploadImage.vue'
    import SendImage    from './SendImage.vue'
    import EditButton   from '@/components/util/EditButton.vue'
    import DeleteButton from '@/components/util/DeleteButton.vue'
@@ -103,12 +108,14 @@
    const itemMgr      = useItemMgr()
    const wallStore    = useWallStore()
    const imageHandler = useEditItemImageHandler()
-   const showAdd   = ref(false)
-   const showImage = ref(false)
-   const showCrop  = ref(false)
-   const showEdit  = ref(false)
-   const itemImageToShow = ref(null)
-   const imageToCrop = ref(null)
+   const showAdd      = ref(false)
+   const showImage    = ref(false)
+   const showCrop     = ref(false)
+   const showResize   = ref(false)
+   const showEdit     = ref(false)
+   const imageToShow  = ref(null)
+   const imageToCrop   = ref(null)
+   const imageToResize = ref(null)
    const cropImageType = ref("")
    const selectedImage = ref({})
    
@@ -120,12 +127,13 @@
       { title: '',            value: 'image',     align: 'center' },
       { title: 'Type',        value: 'imageType', align: 'center' },
       { title: 'Name',        value: 'name' },
+      { title: 'Dimensions',  value: 'dimensions' },
       { title: 'Item Page', key: 'showWithItem', value: 'showWithItem', align: 'center' },
       { title: 'Wall',    key: 'wall', align: 'center' },
       { title: "",        key: "cropActions" },
       { title: "",        key: "actions" }
    ]
-
+   
    // grab props values if store not loaded yet
    const displayImages = computed(() => { 
       return item.value ? [ item.value.primaryImage, ...item.value.otherImages] : [ props.item.primaryImage, ...props.item.otherImages ]
@@ -133,13 +141,14 @@
 
    const imageOnMyWall  = (imageId) => { return wallStore.myWallIncludesImage(imageId) }
    
+   const dimensions     = (itemImage) => { return itemImage.dimensions ? `${itemImage.dimensions.width} x ${itemImage.dimensions.height}` : "" }
    const isPrimaryImage = (itemImage) => { return itemImage.imageType == ImageType.PRIMARY }
    const isGroup        = (itemImage) => { return itemImage.imageType == ImageType.GROUP }
    const canEdit        = (itemImage) => { return EditableImageTypes.includes(itemImage.imageType) }
    const addToWall      = (itemImage) => { wallStore.addMyWallItem(item.value, itemImage) }
 
    const showItemImage = (itemImage) => {
-      itemImageToShow.value = itemImage
+      imageToShow.value = itemImage
       showImage.value = true
    }
 
@@ -203,13 +212,19 @@
    }
 
    // 
-   // upload/crop image
+   // upload/crop/resize image
    //
-   const uploadContext = computed(() => { return { uploadImageType:ImageType.OTHER, itemId:props.item.id }})
+   const resizeContext = computed(() => { return { uploadImageType:ImageType.RESIZE, itemId:props.item.id }})
+   const uploadContext = computed(() => { return { uploadImageType:ImageType.OTHER,  itemId:props.item.id }})
    const cropImage = (imageSet, imageType) => {
       imageToCrop.value = imageSet
       cropImageType.value = imageType
       showCrop.value = true
+   }
+
+   const resizeImage = (imageSet) => {
+      imageToResize.value = imageSet
+      showResize.value = true
    }
 
    const addGalleryImage = (itemImage) => {

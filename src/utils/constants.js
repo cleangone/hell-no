@@ -113,13 +113,14 @@ export const GroupUserState = {
 
 export const ImageType = {
    PRIMARY:    'Primary',
-   OTHER:      'Other',
+   BACKGROUND: 'Background',
    CROP:       'Crop',
+   EVENT:      'Event',
    GALLERY:    'Gallery',
    GROUP:      'Group',
-   EVENT:      'Event',
    HEADER:     'Header',
-   BACKGROUND: 'Background',
+   OTHER:      'Other',
+   RESIZED:    'Resized',
    UPLOAD:     'Upload',
    USER:       'User',
 }
